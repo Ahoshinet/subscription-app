@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Returning to the app…</title>
+  <!--
+    Gmail sign-in relay for the app running in Expo Go (iOS).
+
+    Expo Go cannot receive the app's own OAuth redirect scheme, so Google redirects here and
+    this page forwards the response unchanged to exp://oauth-callback, where the app's
+    authentication session picks it up and checks its state.
+
+    The access token arrives in the URL fragment (#access_token=...), which browsers never send
+    to a server: it does not reach the server hosting this page, and this page sends it nowhere
+    but back to the app. Served as a static file at
+    https://subscription-manager.daruks.com/oauth/gmail-relay.html.
+  -->
+  <script>
+    (function () {
+      var target = 'exp://oauth-callback' + location.search + location.hash;
+      // Keep the token out of this tab's history before leaving.
+      history.replaceState(null, '', location.pathname);
+      location.replace(target);
+    })();
+  </script>
+  <style>
+    body { font-family: -apple-system, system-ui, sans-serif; margin: 3rem 1.5rem; color: #1c1c1e; }
+    @media (prefers-color-scheme: dark) { body { background: #000; color: #f2f2f7; } }
+  </style>
+</head>
+<body>
+  <p>Returning to the app… If nothing happens, close this window and try again.</p>
+</body>
+</html>

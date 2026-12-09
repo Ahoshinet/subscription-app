@@ -30,6 +30,10 @@ With Gmail integration, the app automatically fetches Paidy billing emails from 
 
   The **access token** is stored only in the device's secure storage (expo-secure-store) and is never sent to the server.
 
+- Expo Go（iOS）で使う場合は、Googleからの応答が中継ページ（[`oauth-relay/gmail-relay.html`](../oauth-relay/gmail-relay.html)）を経由してアプリに戻ります。アクセストークンはURLのフラグメント（`#` 以降）に入っており、ブラウザはこれをサーバーへ送らないため、この場合もサーバーには届きません。
+
+  When the app runs in Expo Go (iOS), Google's response returns to the app through a relay page ([`oauth-relay/gmail-relay.html`](../oauth-relay/gmail-relay.html)). The access token is in the URL fragment (after `#`), which browsers never send to a server, so it does not reach the server in this case either.
+
 - **解析済みサマリー**（金額・月・取引一覧）のみサーバーに保存されます。メール本文はサーバーに送信されません。
 
   Only the **parsed summary** (amount, month, transaction list) is saved to the server. Email body content is never sent to the server.

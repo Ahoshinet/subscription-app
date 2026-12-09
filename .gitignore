@@ -53,3 +53,9 @@ app-example
 # Temporary files
 Temp/
 ScreenShots/
+
+# Expo Go exports (pnpm export:expo-go)
+dist-expo-go/
+
+# Filled by CI for release builds of tools/expo-go-server
+tools/expo-go-server/bundle/

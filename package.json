@@ -24,7 +24,9 @@
     "version:patch": "node update-version.js patch",
     "version:minor": "node update-version.js minor",
     "version:major": "node update-version.js major",
-    "version:build": "node update-version.js build"
+    "version:build": "node update-version.js build",
+    "export:expo-go": "node scripts/export-expo-go.js",
+    "serve:expo-go": "go -C tools/expo-go-server run . -dist ../../dist-expo-go"
   },
   "dependencies": {
     "@expo/ui": "~57.0.26",
