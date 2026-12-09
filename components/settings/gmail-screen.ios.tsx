@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Google from 'expo-auth-session/providers/google';
 import { Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -10,7 +9,6 @@ import {
   Animated,
   Easing,
   Linking,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -18,15 +16,9 @@ import {
   View,
 } from 'react-native';
 
-import {
-  GOOGLE_ANDROID_CLIENT_ID,
-  GOOGLE_DEV_REDIRECT_URI,
-  GOOGLE_IOS_CLIENT_ID,
-  GOOGLE_IOS_REDIRECT_URI,
-  GOOGLE_WEB_CLIENT_ID,
-} from '@/constants/googleConfig';
 import { SETTINGS_DARK_BACKGROUND } from '@/constants/settings-theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useGmailSignIn } from '@/hooks/use-gmail-sign-in';
 import { fetchGoogleUserEmail } from '@/lib/gmail';
 import { usePaidyStore } from '@/store/usePaidyStore';
 
@@ -65,35 +57,20 @@ export default function GmailSettingsScreen() {
     clearError,
   } = usePaidyStore();
 
-  const redirectUri = __DEV__
-    ? GOOGLE_DEV_REDIRECT_URI
-    : Platform.OS === 'ios'
-      ? GOOGLE_IOS_REDIRECT_URI
-      : 'com.darui3018823.subscriptionapp:/oauth2redirect';
+  const handleAccessToken = useCallback(async (accessToken: string) => {
+    try {
+      const email = await fetchGoogleUserEmail(accessToken);
+      await setSignedIn(accessToken, email);
+      await syncPaidy();
+    } catch {
+      Alert.alert(t('common.error'), t('gmail.error_signin'));
+    }
+  }, [setSignedIn, syncPaidy, t]);
 
-  const [request, response, promptAsync] = Google.useAuthRequest({
-    iosClientId: __DEV__ ? GOOGLE_WEB_CLIENT_ID : GOOGLE_IOS_CLIENT_ID,
-    androidClientId: __DEV__ ? GOOGLE_WEB_CLIENT_ID : GOOGLE_ANDROID_CLIENT_ID,
-    webClientId: GOOGLE_WEB_CLIENT_ID,
-    scopes: ['https://www.googleapis.com/auth/gmail.readonly'],
-    redirectUri,
+  const { ready: signInReady, signIn } = useGmailSignIn({
+    onAccessToken: (accessToken) => void handleAccessToken(accessToken),
+    onError: () => Alert.alert(t('common.error'), t('gmail.error_signin')),
   });
-
-  useEffect(() => {
-    if (response?.type !== 'success') return;
-    const accessToken = response.authentication?.accessToken;
-    if (!accessToken) return;
-
-    (async () => {
-      try {
-        const email = await fetchGoogleUserEmail(accessToken);
-        await setSignedIn(accessToken, email);
-        await syncPaidy();
-      } catch {
-        Alert.alert(t('common.error'), t('gmail.error_signin'));
-      }
-    })();
-  }, [response, setSignedIn, syncPaidy, t]);
 
   useEffect(() => {
     if (!error) return;
@@ -222,8 +199,8 @@ export default function GmailSettingsScreen() {
                 </View>
                 <Pressable
                   className="items-center py-3 rounded-xl bg-neutral-50 dark:bg-white/5"
-                  disabled={!request || isLoading}
-                  onPress={() => promptAsync()}
+                  disabled={!signInReady || isLoading}
+                  onPress={() => void signIn()}
                   testID="ios-gmail-reauth-button"
                 >
                   <Text className="text-amber-600 dark:text-amber-400 font-bold text-base">
@@ -278,8 +255,8 @@ export default function GmailSettingsScreen() {
 
             <Pressable
               className="items-center py-4 rounded-xl bg-white dark:bg-[#1C1C1E]"
-              disabled={!request || isLoading}
-              onPress={() => promptAsync()}
+              disabled={!signInReady || isLoading}
+              onPress={() => void signIn()}
               testID="ios-gmail-signin-button"
             >
               {isLoading ? (

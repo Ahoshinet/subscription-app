@@ -8,8 +8,8 @@ import GmailScreen from './gmail-screen.ios';
 let mockHeaderOptions: { headerShadowVisible?: boolean } | undefined;
 const mockSymbolView = jest.fn((_props: unknown) => null);
 
-jest.mock('expo-auth-session/providers/google', () => ({
-  useAuthRequest: () => [{}, null, jest.fn()],
+jest.mock('@/hooks/use-gmail-sign-in', () => ({
+  useGmailSignIn: () => ({ ready: true, signIn: jest.fn() }),
 }));
 
 jest.mock('@expo/vector-icons', () => ({
