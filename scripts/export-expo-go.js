@@ -13,6 +13,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
+/* global __dirname */
 const appRoot = path.resolve(__dirname, '..');
 const root = path.join(appRoot, 'dist-expo-go');
 const currentFile = path.join(root, 'current.txt');
