@@ -7,6 +7,14 @@ import { getTodayDateInTimeZone, zonedDateTimeToDate } from './timeZone';
 
 type NotificationsModule = typeof import('expo-notifications');
 
+// Minimal translate signature: i18next's `t` and plain test doubles both fit.
+// Overloads (rather than an optional `options`) keep i18next v27's strict
+// `t` overloads assignable.
+type Translate = {
+    (key: string): string;
+    (key: string, options: Record<string, unknown>): string;
+};
+
 let _notifications: NotificationsModule | null = null;
 
 function getNotifications(): NotificationsModule | null {
@@ -72,7 +80,7 @@ function reminderSignature(subscriptions: Subscription[], language: string, time
 
 export function schedulePaymentReminders(
     subscriptions: Subscription[],
-    t: (key: string, options?: Record<string, unknown>) => string,
+    t: Translate,
     timeZone: string,
 ): void {
     const generation = ++scheduleGeneration;
@@ -85,7 +93,7 @@ export function schedulePaymentReminders(
 
 async function _doSchedule(
     subscriptions: Subscription[],
-    t: (key: string, options?: Record<string, unknown>) => string,
+    t: Translate,
     timeZone: string,
     generation: number,
 ): Promise<void> {

@@ -14,7 +14,6 @@ void i18n
     .use(initReactI18next)
     .init({
         resources,
-        compatibilityJSON: 'v4', // Required for React Native compatibility without Intl polyfill
         lng: 'en', // Default initial language
         fallbackLng: 'en',
         interpolation: {
