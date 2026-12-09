@@ -5,6 +5,8 @@ import { SubscriptionCard } from '@/components/SubscriptionCard';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import Menu from '@expo/ui/community/menu';
+import { ExpoGoMenu } from '@/components/ExpoGoMenu';
+import { isIosExpoGo } from '@/lib/runtime';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,6 +26,9 @@ import { HOME_DARK_BACKGROUND } from '@/constants/home-theme';
 import { filterSubscriptionsByQuery } from '@/lib/subscriptionSearch';
 
 type SortKey = 'name' | 'amount' | 'date';
+
+// Expo Go lays out MenuView's trigger at zero size; see components/ExpoGoMenu.
+const SortMenu = isIosExpoGo ? ExpoGoMenu : Menu;
 
 export default function HomeScreen() {
   const colorScheme = useColorScheme();
@@ -307,7 +312,7 @@ export default function HomeScreen() {
                 )}
               </View>
             ) : null}
-            <Menu
+            <SortMenu
               onPressAction={({ nativeEvent: { event } }) => {
                 if (event === 'toggle-inactive') {
                   setShowInactive(v => !v);
@@ -341,7 +346,7 @@ export default function HomeScreen() {
                   {sortLabel()}
                 </Text>
               </View>
-            </Menu>
+            </SortMenu>
           </View>
         )}
 

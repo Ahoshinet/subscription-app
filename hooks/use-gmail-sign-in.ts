@@ -1,6 +1,5 @@
 import { AuthRequest, ResponseType } from 'expo-auth-session';
 import * as Google from 'expo-auth-session/providers/google';
-import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
@@ -14,12 +13,12 @@ import {
   GOOGLE_IOS_REDIRECT_URI,
   GOOGLE_WEB_CLIENT_ID,
 } from '@/constants/googleConfig';
+import { isIosExpoGo } from '@/lib/runtime';
 
 const GMAIL_SCOPES = ['https://www.googleapis.com/auth/gmail.readonly'];
 
-// Running inside Expo Go on iOS, opened from a dev server or an exported bundle.
-const usesExpoGoRelay =
-  Platform.OS === 'ios' && Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+// Expo Go on iOS cannot receive the native redirect scheme: sign in through the relay page.
+const usesExpoGoRelay = isIosExpoGo;
 
 type GmailSignInHandlers = {
   onAccessToken: (accessToken: string) => void;
