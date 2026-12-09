@@ -4,14 +4,19 @@
 //	pnpm export:expo-go   # writes dist-expo-go/<time>/
 //	pnpm serve:expo-go    # serves it; scan the QR code with the iPhone
 //
+// Release builds carry the bundle inside the binary and need neither: run
+// the binary attached to a GitHub release.
+//
 // Plain HTTP on the LAN only: the bundle is built from this open-source
 // repository and holds no secrets, and the app's data goes to the API over
 // HTTPS as usual. Do not forward this port to the internet.
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
+	"io/fs"
 	"log"
 	"net"
 	"net/http"
@@ -28,6 +33,13 @@ func main() {
 	flag.Parse()
 	distRoot = *dist
 
+	distGiven := false
+	flag.Visit(func(f *flag.Flag) { distGiven = distGiven || f.Name == "dist" })
+	if bundled, ok := embeddedExport(); ok && !distGiven {
+		currentExport = func() (fs.FS, bool) { return bundled, true }
+		fmt.Println("Serving the bundled export:", describeExport(bundled))
+	}
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", handleManifest)
 	mux.HandleFunc("GET /manifest", handleManifest)
@@ -39,7 +51,7 @@ func main() {
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
-	if _, ok := distDir(); !ok {
+	if _, ok := currentExport(); !ok {
 		fmt.Fprintf(os.Stderr, "warning: no export in %s yet; run pnpm export:expo-go\n", distRoot)
 	}
 	urls := lanURLs(*port)
@@ -53,6 +65,19 @@ func main() {
 		}
 	}
 	log.Fatal(srv.ListenAndServe())
+}
+
+// describeExport names the app version and Expo SDK an export was made for.
+func describeExport(dist fs.FS) string {
+	var cfg struct {
+		Version    string `json:"version"`
+		SDKVersion string `json:"sdkVersion"`
+	}
+	raw, err := fs.ReadFile(dist, "expoConfig.json")
+	if err != nil || json.Unmarshal(raw, &cfg) != nil {
+		return "(unknown version)"
+	}
+	return fmt.Sprintf("app v%s, Expo SDK %s", cfg.Version, cfg.SDKVersion)
 }
 
 // lanURLs are the exp:// URLs this server can be reached at from the LAN.

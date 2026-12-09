@@ -1,12 +1,14 @@
 package main
 
 import (
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/fstest"
 )
 
 func testDist(t *testing.T) {
@@ -32,9 +34,24 @@ func testDist(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	prev := distRoot
-	distRoot = root
-	t.Cleanup(func() { distRoot = prev })
+	prevRoot, prevExport := distRoot, currentExport
+	distRoot, currentExport = root, dirExport
+	t.Cleanup(func() { distRoot, currentExport = prevRoot, prevExport })
+}
+
+// testBundled serves an in-memory export, as a release binary serves the one
+// built into it.
+func testBundled(t *testing.T) {
+	t.Helper()
+	bundle := fstest.MapFS{
+		"metadata.json":   {Data: []byte(`{"fileMetadata":{"ios":{"bundle":"_expo/index.js","assets":[]}}}`)},
+		"expoConfig.json": {Data: []byte(`{"slug":"subscription-app","sdkVersion":"57.0.0","version":"2.0.1"}`)},
+		"export.json":     {Data: []byte(`{"createdAt":"2026-12-09T01:02:03.456Z"}`)},
+		"_expo/index.js":  {Data: []byte("1")},
+	}
+	prev := currentExport
+	currentExport = func() (fs.FS, bool) { return bundle, true }
+	t.Cleanup(func() { currentExport = prev })
 }
 
 func manifestFor(runtime string) *httptest.ResponseRecorder {
@@ -86,5 +103,31 @@ func TestAssetsStayInsideTheExport(t *testing.T) {
 		if rr.Code != want {
 			t.Errorf("path %q: got %d, want %d", path, rr.Code, want)
 		}
+	}
+}
+
+func TestBundledExport(t *testing.T) {
+	testBundled(t)
+	rr := manifestFor("exposdk:57.0.0")
+	body := rr.Body.String()
+	if rr.Code != http.StatusOK || !strings.Contains(body, `"createdAt":"2026-12-09T01:02:03.456Z"`) {
+		t.Fatalf("manifest: %d %s", rr.Code, body)
+	}
+	for path, want := range map[string]int{
+		"_expo/index.js":  http.StatusOK,
+		"_expo":           http.StatusNotFound,
+		".":               http.StatusNotFound,
+		"/_expo/index.js": http.StatusNotFound,
+	} {
+		r := httptest.NewRequest(http.MethodGet, "/assets?path="+path, nil)
+		rr := httptest.NewRecorder()
+		handleAssets(rr, r)
+		if rr.Code != want {
+			t.Errorf("path %q: got %d, want %d", path, rr.Code, want)
+		}
+	}
+	cur, _ := currentExport()
+	if got := describeExport(cur); got != "app v2.0.1, Expo SDK 57.0.0" {
+		t.Errorf("describeExport: %q", got)
 	}
 }

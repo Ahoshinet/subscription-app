@@ -6,6 +6,9 @@
 //
 //	pnpm export:expo-go   (expo export --no-bytecode, then expo config)
 //
+// and is either read from dist-expo-go/ (-dist) or built into the binary
+// (release builds, see bundle_embed.go).
+//
 // --no-bytecode: Expo Go refuses a Hermes bytecode bundle from any host but
 // EAS Update's, so the bundle is shipped as JavaScript.
 //
@@ -21,6 +24,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"mime"
 	"mime/multipart"
 	"net/http"
@@ -40,23 +44,35 @@ const scopeKey = "@anonymous/subscription-app-dist"
 // distRoot is the folder the exports are made in; set from -dist.
 var distRoot = "dist-expo-go"
 
-// distDir is the export to serve: the folder dist-expo-go/current.txt names
-// (each export goes to a folder of its own, named there once it is complete).
-func distDir() (string, bool) {
+// currentExport is the export to serve: dirExport, or the bundle built into
+// the binary when there is one and -dist is not given.
+var currentExport = dirExport
+
+// dirExport is the folder dist-expo-go/current.txt names (each export goes to
+// a folder of its own, named there once it is complete).
+func dirExport() (fs.FS, bool) {
 	name, err := os.ReadFile(filepath.Join(distRoot, "current.txt"))
 	if err != nil {
-		return "", false
+		return nil, false
 	}
 	n := strings.TrimSpace(string(name))
 	if n == "" || strings.ContainsAny(n, `/\`) || n == "." || n == ".." {
-		return "", false
+		return nil, false
 	}
 	dir := filepath.Join(distRoot, n)
 	if st, err := os.Stat(filepath.Join(dir, "metadata.json")); err != nil || st.IsDir() {
-		return "", false
+		return nil, false
 	}
 	abs, err := filepath.Abs(dir)
-	return abs, err == nil
+	if err != nil {
+		return nil, false
+	}
+	return os.DirFS(abs), true
+}
+
+// exportInfo is what export.json, written by pnpm export:expo-go, records.
+type exportInfo struct {
+	CreatedAt time.Time `json:"createdAt"`
 }
 
 type exportMetadata struct {
@@ -87,8 +103,8 @@ type manifest struct {
 	Extra          map[string]any    `json:"extra"`
 }
 
-func describe(dist, rel, ext, base string, launch bool) (asset, error) {
-	data, err := os.ReadFile(filepath.Join(dist, filepath.FromSlash(rel)))
+func describe(dist fs.FS, rel, ext, base string, launch bool) (asset, error) {
+	data, err := fs.ReadFile(dist, rel)
 	if err != nil {
 		return asset{}, err
 	}
@@ -114,7 +130,7 @@ func describe(dist, rel, ext, base string, launch bool) (asset, error) {
 // handleManifest: GET / or /manifest (expo-platform: ios | android, or
 // ?platform=).
 func handleManifest(w http.ResponseWriter, r *http.Request) {
-	dist, ok := distDir()
+	dist, ok := currentExport()
 	if !ok {
 		http.Error(w, "no export in "+distRoot+": run pnpm export:expo-go", http.StatusNotFound)
 		return
@@ -127,7 +143,7 @@ func handleManifest(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "expo-platform must be ios or android", http.StatusBadRequest)
 		return
 	}
-	metaRaw, err := os.ReadFile(filepath.Join(dist, "metadata.json"))
+	metaRaw, err := fs.ReadFile(dist, "metadata.json")
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -143,7 +159,7 @@ func handleManifest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var expoConfig map[string]any
-	if raw, err := os.ReadFile(filepath.Join(dist, "expoConfig.json")); err == nil {
+	if raw, err := fs.ReadFile(dist, "expoConfig.json"); err == nil {
 		_ = json.Unmarshal(raw, &expoConfig)
 	}
 
@@ -167,10 +183,7 @@ func handleManifest(w http.ResponseWriter, r *http.Request) {
 	// export time the creation time.
 	idSum := sha256.Sum256(metaRaw)
 	idHex := hex.EncodeToString(idSum[:])
-	createdAt := time.Now().UTC()
-	if st, err := os.Stat(filepath.Join(dist, "metadata.json")); err == nil {
-		createdAt = st.ModTime().UTC()
-	}
+	createdAt := createdAtOf(dist)
 	// The runtime is the export's, never the one the client asks for: a
 	// client built for another runtime must not be told this JavaScript fits
 	// its native code.
@@ -228,23 +241,37 @@ func handleManifest(w http.ResponseWriter, r *http.Request) {
 
 // handleAssets: GET /assets?path=<a path inside the current export>.
 func handleAssets(w http.ResponseWriter, r *http.Request) {
-	dist, ok := distDir()
-	if !ok {
-		http.NotFound(w, r)
-		return
-	}
+	dist, ok := currentExport()
 	rel := r.URL.Query().Get("path")
-	full := filepath.Join(dist, filepath.FromSlash(rel))
-	if rel == "" || !strings.HasPrefix(full, dist+string(os.PathSeparator)) {
+	// fs.ValidPath refuses "", "..", and absolute paths; os.DirFS also
+	// refuses backslashes and drive letters on Windows.
+	if !ok || rel == "." || !fs.ValidPath(rel) {
 		http.NotFound(w, r)
 		return
 	}
-	if strings.HasSuffix(full, ".js") {
+	if st, err := fs.Stat(dist, rel); err != nil || st.IsDir() {
+		http.NotFound(w, r)
+		return
+	}
+	if strings.HasSuffix(rel, ".js") {
 		w.Header().Set("Content-Type", "application/javascript")
 	}
 	// Named by their content: cached for good.
 	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-	http.ServeFile(w, r, full)
+	http.ServeFileFS(w, r, dist, rel)
+}
+
+// createdAtOf is when the export was made: export.json's createdAt, else the
+// time metadata.json was written (a file in a binary has none), else now.
+func createdAtOf(dist fs.FS) time.Time {
+	var info exportInfo
+	if raw, err := fs.ReadFile(dist, "export.json"); err == nil && json.Unmarshal(raw, &info) == nil && !info.CreatedAt.IsZero() {
+		return info.CreatedAt.UTC()
+	}
+	if st, err := fs.Stat(dist, "metadata.json"); err == nil && !st.ModTime().IsZero() {
+		return st.ModTime().UTC()
+	}
+	return time.Now().UTC()
 }
 
 // runtimeOf is the runtime the export was made for: the config's

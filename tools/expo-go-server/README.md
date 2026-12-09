@@ -6,14 +6,30 @@ Metro dev server. It serves an exported bundle over the
 
 ## Requirements
 
-- Node.js and pnpm (to export the bundle), Go (to run the server)
 - An Expo Go on the iPhone that supports the app's Expo SDK (see `sdkVersion` in
   `pnpm exec expo config`). The App Store version supports only the newest SDK.
 - The iPhone and this machine on the same network
 
-## Use
+## Use a release binary
 
-From the repository root:
+[GitHub releases](https://github.com/Ahoshinet/subscription-app/releases) made after v2.0.0
+carry `subscription-app-expo-go-server-<os>-<arch>` with that version's bundle built in; it
+needs nothing else installed.
+
+1. Download the one for your computer (`windows-amd64.exe`, `macos-arm64`, `linux-amd64`) and run it.
+   On macOS/Linux, `chmod +x` it first; macOS may ask you to allow it in
+   System Settings > Privacy & Security, as the binary is not signed.
+2. Scan the QR code it prints with the iPhone camera, or enter the `exp://` URL in Expo Go.
+   Allow the port through the OS firewall on private networks if the phone cannot connect.
+
+`-port` changes the port (default 8095).
+
+To update the app, run the binary of the newer release instead: Expo Go downloads the new
+bundle the next time it opens the app on the same network.
+
+## Build from source
+
+Needs Node.js, pnpm and Go. From the repository root:
 
 ```sh
 pnpm export:expo-go   # writes the bundle to dist-expo-go/<time>/
@@ -33,6 +49,8 @@ restart, and Expo Go downloads it the next time it opens the app on the same net
 - The bundle is plain JavaScript (`--no-bytecode`): Expo Go loads Hermes bytecode only from
   EAS Update.
 - A request from an Expo Go for another SDK gets a 404 rather than a bundle it cannot run.
+- Release binaries are built with `-tags embedbundle` from `bundle/` (an export CI copies there;
+  ignored by git). With `-dist`, a release binary serves that folder instead of its own bundle.
 - Gmail sign-in in Expo Go goes through `oauth-relay/gmail-relay.html`, which must be served at
   the URL in `GOOGLE_EXPO_GO_RELAY_URI` (`constants/googleConfig.ts`) and registered as a
   redirect URI of the web OAuth client.

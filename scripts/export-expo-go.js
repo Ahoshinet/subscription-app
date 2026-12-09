@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Exports the iOS bundle that tools/expo-go-server hands to Expo Go:
-//   expo export (JavaScript, iOS) -> expo config
+//   expo export (JavaScript, iOS) -> expo config -> export.json
+//
+// CI copies the export into tools/expo-go-server/bundle/ to build the release
+// binaries that carry it.
 //
 // Each export goes to dist-expo-go/<time>/, and only once it is complete does
 // dist-expo-go/current.txt name it, so the server never hands out a
@@ -47,6 +50,9 @@ if (!config.slug || !config.sdkVersion) {
   throw new Error('expo config did not include a slug and an sdkVersion');
 }
 fs.writeFileSync(path.join(out, 'expoConfig.json'), JSON.stringify(config));
+// The update's creation time, which a release binary cannot take from its
+// embedded files.
+fs.writeFileSync(path.join(out, 'export.json'), JSON.stringify({ createdAt: new Date().toISOString() }));
 
 // Switch: one small file, written whole and moved over the old one.
 const previous = fs.existsSync(currentFile) ? fs.readFileSync(currentFile, 'utf8').trim() : '';

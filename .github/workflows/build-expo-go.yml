@@ -1,0 +1,95 @@
+name: Build Expo Go Server
+
+# Builds tools/expo-go-server with the iOS export built in, so the app can be
+# opened in Expo Go from one downloaded binary (no Node or Go needed).
+# Attached to the GitHub Release on tag pushes, next to the APK.
+
+on:
+  pull_request:
+    paths:
+      - 'tools/expo-go-server/**'
+      - 'scripts/export-expo-go.js'
+      - '.github/workflows/build-expo-go.yml'
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-expo-go-server:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Release への書き込み権限
+
+    env:
+      CI: '1'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Verify release tag and versions
+        if: startsWith(github.ref, 'refs/tags/')
+        run: node scripts/verify-release-tag.js "$GITHUB_REF_NAME"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.17.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.x'
+          cache: 'pnpm'
+
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: tools/expo-go-server/go.mod
+          cache-dependency-path: tools/expo-go-server/go.sum
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test server
+        working-directory: tools/expo-go-server
+        run: go test ./...
+
+      - name: Export iOS bundle for Expo Go
+        run: |
+          pnpm export:expo-go
+          rm -rf tools/expo-go-server/bundle
+          cp -r "dist-expo-go/$(cat dist-expo-go/current.txt)" tools/expo-go-server/bundle
+
+      - name: Build binaries
+        working-directory: tools/expo-go-server
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          set -euo pipefail
+          for target in windows/amd64 darwin/arm64 linux/amd64; do
+            os="${target%/*}"; arch="${target#*/}"
+            name="subscription-app-expo-go-server-${os/darwin/macos}-${arch}"
+            [ "$os" = windows ] && name="$name.exe"
+            GOOS="$os" GOARCH="$arch" go build -tags embedbundle -trimpath -ldflags "-s -w" -o "../../$name" .
+          done
+          ls -la ../../subscription-app-expo-go-server-*
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: subscription-app-expo-go-server
+          path: subscription-app-expo-go-server-*
+          retention-days: 7
+
+      - name: Attach to GitHub Release
+        uses: softprops/action-gh-release@v3
+        if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/')
+        with:
+          files: subscription-app-expo-go-server-*
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
