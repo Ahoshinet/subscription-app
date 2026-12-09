@@ -53,3 +53,6 @@ app-example
 # Temporary files
 Temp/
 ScreenShots/
+
+# Expo Go exports (pnpm export:expo-go)
+dist-expo-go/

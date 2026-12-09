@@ -1,0 +1,84 @@
+// expo-go-server serves the app's exported bundle to Expo Go on the same
+// LAN, so the app runs on an iPhone without a native build or Metro.
+//
+//	pnpm export:expo-go   # writes dist-expo-go/<time>/
+//	pnpm serve:expo-go    # serves it; scan the QR code with the iPhone
+//
+// Plain HTTP on the LAN only: the bundle is built from this open-source
+// repository and holds no secrets, and the app's data goes to the API over
+// HTTPS as usual. Do not forward this port to the internet.
+package main
+
+import (
+	"flag"
+	"fmt"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"strconv"
+	"time"
+
+	"github.com/mdp/qrterminal/v3"
+)
+
+func main() {
+	port := flag.Int("port", 8095, "port to listen on (all interfaces)")
+	dist := flag.String("dist", distRoot, "folder pnpm export:expo-go writes to")
+	flag.Parse()
+	distRoot = *dist
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", handleManifest)
+	mux.HandleFunc("GET /manifest", handleManifest)
+	mux.HandleFunc("GET /assets", handleAssets)
+
+	srv := &http.Server{
+		Addr:              ":" + strconv.Itoa(*port),
+		Handler:           logRequests(mux),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+
+	if _, ok := distDir(); !ok {
+		fmt.Fprintf(os.Stderr, "warning: no export in %s yet; run pnpm export:expo-go\n", distRoot)
+	}
+	urls := lanURLs(*port)
+	if len(urls) == 0 {
+		fmt.Fprintln(os.Stderr, "warning: no private IPv4 address found; is this machine on a LAN?")
+	}
+	for i, u := range urls {
+		fmt.Println("Open in Expo Go:", u)
+		if i == 0 {
+			qrterminal.GenerateHalfBlock(u, qrterminal.L, os.Stdout)
+		}
+	}
+	log.Fatal(srv.ListenAndServe())
+}
+
+// lanURLs are the exp:// URLs this server can be reached at from the LAN.
+func lanURLs(port int) []string {
+	addrs, err := net.InterfaceAddrs()
+	if err != nil {
+		return nil
+	}
+	var urls []string
+	for _, a := range addrs {
+		ipnet, ok := a.(*net.IPNet)
+		if !ok {
+			continue
+		}
+		if ip := ipnet.IP.To4(); ip != nil && ip.IsPrivate() {
+			urls = append(urls, "exp://"+net.JoinHostPort(ip.String(), strconv.Itoa(port)))
+		}
+	}
+	return urls
+}
+
+func logRequests(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/assets" {
+			log.Printf("%s %s %s (%s)", r.RemoteAddr, r.Method, r.URL.Path, r.Header.Get("expo-platform"))
+		}
+		next.ServeHTTP(w, r)
+	})
+}
