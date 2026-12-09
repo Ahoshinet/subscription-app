@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
 
+import { GOOGLE_EXPO_GO_CALLBACK_URL, GOOGLE_EXPO_GO_RELAY_URI } from '@/constants/googleConfig';
+
+import { useGmailSignIn } from './use-gmail-sign-in';
+
 const mockPromptAsync = jest.fn(async () => ({ type: 'dismiss' }));
 const mockOpenAuthSessionAsync = jest.fn<(url: string, redirectUrl: string) => Promise<{ type: string; url?: string }>>();
 
@@ -38,10 +42,6 @@ jest.mock('expo-auth-session', () => {
 jest.mock('expo-web-browser', () => ({
   openAuthSessionAsync: (url: string, redirectUrl: string) => mockOpenAuthSessionAsync(url, redirectUrl),
 }));
-
-import { GOOGLE_EXPO_GO_CALLBACK_URL, GOOGLE_EXPO_GO_RELAY_URI } from '@/constants/googleConfig';
-
-import { useGmailSignIn } from './use-gmail-sign-in';
 
 async function setup() {
   const onAccessToken = jest.fn();
