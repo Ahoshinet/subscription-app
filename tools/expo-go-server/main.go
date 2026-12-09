@@ -101,7 +101,10 @@ func lanURLs(port int) []string {
 
 func logRequests(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/assets" {
+		// Only the manifest: Expo Go fetches many assets, and polls /message
+		// (a dev server's reload channel, which this server does not have)
+		// every few seconds.
+		if r.URL.Path == "/" || r.URL.Path == "/manifest" {
 			log.Printf("%s %s %s (%s)", r.RemoteAddr, r.Method, r.URL.Path, r.Header.Get("expo-platform"))
 		}
 		next.ServeHTTP(w, r)
