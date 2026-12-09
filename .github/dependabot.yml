@@ -33,6 +33,12 @@ updates:
         versions: [">=58.0.0"]
       - dependency-name: "expo-*"
         versions: [">=58.0.0"]
+      # SDK-versioned packages outside the expo / expo-* names; v58 pulls in
+      # SDK 58 tooling (e.g. jest 30 via jest-expo) and breaks CI on SDK 57
+      - dependency-name: "@expo/*"
+        versions: [">=58.0.0"]
+      - dependency-name: "*-expo"
+        versions: [">=58.0.0"]
       # jest v30+ is incompatible with jest-expo in Expo SDK 57; stay on v29
       - dependency-name: "jest"
         versions: [">=30.0.0"]
