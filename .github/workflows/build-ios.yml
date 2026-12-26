@@ -16,7 +16,7 @@ jobs:
     env:
       CI: '1'
       NSUnbufferedIO: 'YES'
-      EXPO_SDK_VERSION: '57'
+      EXPO_SDK_VERSION: '58'
 
     steps:
       - name: Checkout

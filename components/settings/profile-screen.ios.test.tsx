@@ -5,13 +5,16 @@ import { Alert } from 'react-native';
 
 import ProfileScreen from './profile-screen.ios';
 
-interface BeforeRemoveEvent {
+interface RemovePreventedEvent {
   data: { action: { type: string } };
-  preventDefault: jest.Mock;
+  repeat: () => void;
 }
 
-let mockBeforeRemoveListener: ((event: BeforeRemoveEvent) => void) | undefined;
-const mockDispatch = jest.fn();
+// usePreventRemove's latest arguments: whether removal is held, and the
+// callback the router calls when it blocks a removal.
+let mockPreventRemove = false;
+let mockOnRemovePrevented: ((event: RemovePreventedEvent) => void) | undefined;
+const mockRepeat = jest.fn();
 const mockSetAuthState = jest.fn();
 const mockUpdateProfile = jest.fn<
   (data: { username: string }) => Promise<{ id: string; username: string }>
@@ -19,14 +22,23 @@ const mockUpdateProfile = jest.fn<
 
 jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
-  useNavigation: () => ({
-    addListener: (_name: string, listener: (event: BeforeRemoveEvent) => void) => {
-      mockBeforeRemoveListener = listener;
-      return jest.fn();
-    },
-    dispatch: (...args: unknown[]) => mockDispatch(...args),
-  }),
+  usePreventRemove: (
+    preventRemove: boolean,
+    callback: (event: RemovePreventedEvent) => void,
+  ) => {
+    mockPreventRemove = preventRemove;
+    mockOnRemovePrevented = callback;
+    return jest.fn();
+  },
 }));
+
+// What the router does on a back attempt: nothing while removal is not
+// held, otherwise it blocks the action and hands it to the callback.
+function attemptBack(): boolean {
+  if (!mockPreventRemove) return false;
+  mockOnRemovePrevented?.({ data: { action: { type: 'GO_BACK' } }, repeat: () => mockRepeat() });
+  return true;
+}
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -85,19 +97,18 @@ describe('iOS profile name editor', () => {
     const screen = await render(<ProfileScreen />);
     await fireEvent.changeText(screen.getByDisplayValue('old.name'), ' new.name ');
 
-    const action = { type: 'GO_BACK' };
-    const event: BeforeRemoveEvent = { data: { action }, preventDefault: jest.fn() };
+    let blocked = false;
     await act(async () => {
-      mockBeforeRemoveListener?.(event);
+      blocked = attemptBack();
     });
 
-    expect(event.preventDefault).toHaveBeenCalledTimes(1);
+    expect(blocked).toBe(true);
     await waitFor(() => {
       expect(mockUpdateProfile).toHaveBeenCalledWith({ username: 'new.name' });
       expect(mockSetAuthState).toHaveBeenCalledWith({
         user: { id: 'user-1', username: 'new.name' },
       });
-      expect(mockDispatch).toHaveBeenCalledWith(action);
+      expect(mockRepeat).toHaveBeenCalledTimes(1);
     });
     await screen.unmount();
   });
@@ -107,10 +118,8 @@ describe('iOS profile name editor', () => {
     const screen = await render(<ProfileScreen />);
     await fireEvent.changeText(screen.getByDisplayValue('old.name'), 'new.name');
 
-    const action = { type: 'GO_BACK' };
-    const event: BeforeRemoveEvent = { data: { action }, preventDefault: jest.fn() };
     await act(async () => {
-      mockBeforeRemoveListener?.(event);
+      attemptBack();
     });
 
     await waitFor(() => {
@@ -123,12 +132,12 @@ describe('iOS profile name editor', () => {
         ]),
       );
     });
-    expect(mockDispatch).not.toHaveBeenCalled();
+    expect(mockRepeat).not.toHaveBeenCalled();
 
     await act(async () => {
       pressAlertButton('profile.discard_confirm');
     });
-    expect(mockDispatch).toHaveBeenCalledWith(action);
+    expect(mockRepeat).toHaveBeenCalledTimes(1);
     expect(mockSetAuthState).not.toHaveBeenCalled();
     await screen.unmount();
   });
@@ -137,10 +146,8 @@ describe('iOS profile name editor', () => {
     const screen = await render(<ProfileScreen />);
     await fireEvent.changeText(screen.getByDisplayValue('old.name'), '   ');
 
-    const action = { type: 'GO_BACK' };
-    const event: BeforeRemoveEvent = { data: { action }, preventDefault: jest.fn() };
     await act(async () => {
-      mockBeforeRemoveListener?.(event);
+      attemptBack();
     });
 
     await waitFor(() => {
@@ -155,14 +162,14 @@ describe('iOS profile name editor', () => {
     await act(async () => {
       pressAlertButton('profile.discard_keep');
     });
-    expect(mockDispatch).not.toHaveBeenCalled();
+    expect(mockRepeat).not.toHaveBeenCalled();
 
     // A second back attempt must not be swallowed by the pending guard.
-    const retry: BeforeRemoveEvent = { data: { action }, preventDefault: jest.fn() };
+    let retried = false;
     await act(async () => {
-      mockBeforeRemoveListener?.(retry);
+      retried = attemptBack();
     });
-    expect(retry.preventDefault).toHaveBeenCalledTimes(1);
+    expect(retried).toBe(true);
     await waitFor(() => {
       expect(Alert.alert).toHaveBeenCalledTimes(2);
     });

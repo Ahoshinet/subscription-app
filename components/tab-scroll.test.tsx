@@ -31,14 +31,7 @@ jest.mock('react-native-reanimated', () => ({
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: jest.fn() }));
 jest.mock('react-native-gesture-handler', () => ({
   GestureDetector: ({ children }: React.PropsWithChildren) => children,
-  Gesture: {
-    Pan: () => ({
-      activeOffsetX: jest.fn().mockReturnThis(),
-      failOffsetY: jest.fn().mockReturnThis(),
-      onUpdate: jest.fn().mockReturnThis(),
-      onEnd: jest.fn().mockReturnThis(),
-    }),
-  },
+  usePanGesture: () => ({}),
 }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
