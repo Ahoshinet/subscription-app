@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import {
     View, Text, TouchableOpacity,
     ScrollView, Image, Dimensions, Modal, Platform,
+    type ScrollViewInstance,
 } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -106,7 +107,7 @@ export default function CalendarScreen() {
     const colorScheme = useColorScheme();
     const isDark = colorScheme === 'dark';
     const router = useRouter();
-    const scrollRef = useRef<ScrollView>(null);
+    const scrollRef = useRef<ScrollViewInstance>(null);
     // The fixed calendar prevents native tabs from discovering the payment list.
     useScrollToTop(scrollRef);
     const { subscriptions, fetchSubscriptions } = useSubscriptionStore();

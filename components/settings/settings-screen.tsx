@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, Switch, Pressable, ScrollView, Alert, Platform, Modal } from 'react-native';
+import { View, Text, Switch, Pressable, ScrollView, Alert, Platform, Modal, type ScrollViewInstance } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useScrollToTop } from 'expo-router';
@@ -89,7 +89,7 @@ const SettingsRow = ({
 export default function SettingsScreen() {
   const colorScheme = useColorScheme();
   const router = useRouter();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   // The fixed header prevents native tabs from discovering this ScrollView.
   useScrollToTop(scrollRef);
   const { logout, user } = useAuthStore();

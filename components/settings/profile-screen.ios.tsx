@@ -2,7 +2,7 @@ import { Stack, usePreventRemove } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import React, { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
 
 import { SETTINGS_DARK_BACKGROUND } from '@/constants/settings-theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -19,7 +19,7 @@ export default function ProfileScreen() {
   const { t } = useTranslation();
   const { user } = useAuthStore();
   const initialName = user?.username ?? '';
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const [name, setName] = useState(initialName);
   const [isSaving, setIsSaving] = useState(false);

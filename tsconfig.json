@@ -2,6 +2,9 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
+    // jest 30 no longer pulls in Node's globals for the tests (global,
+    // node:util), so they are named here.
+    "types": ["node"],
     "paths": {
       "@/*": [
         "./*"

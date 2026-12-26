@@ -19,7 +19,7 @@ const TAB_LABEL_KEYS = {
   settings: 'tabs.settings',
 } as const;
 
-export default function CustomTabBar({ state, navigation }: CustomTabBarProps) {
+export default function CustomTabBar({ state, emitter, navigateToTab }: CustomTabBarProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const { t } = useTranslation();
@@ -48,14 +48,16 @@ export default function CustomTabBar({ state, navigation }: CustomTabBarProps) {
             const labelKey = TAB_LABEL_KEYS[route.name as keyof typeof TAB_LABEL_KEYS] ?? TAB_LABEL_KEYS.index;
 
             const onPress = () => {
-              const event = navigation.emit({
+              // Expo Router 58 hands a tab bar the emitter and navigateToTab in
+              // place of the navigation object.
+              const event = emitter.emit({
                 type: 'tabPress',
                 target: route.key,
                 canPreventDefault: true,
               });
 
               if (!isFocused && !event.defaultPrevented) {
-                navigation.navigate(route.name);
+                navigateToTab(route.key);
               }
             };
 

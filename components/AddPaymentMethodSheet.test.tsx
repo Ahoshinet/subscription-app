@@ -35,7 +35,7 @@ jest.mock('@/hooks/use-color-scheme', () => ({
     useColorScheme: () => 'light',
 }));
 
-const mockAddMethod = jest.fn<() => Promise<void>>();
+const mockAddMethod = jest.fn<(method: unknown) => Promise<void>>();
 
 jest.mock('@/store/usePaymentMethodStore', () => ({
     usePaymentMethodStore: () => ({

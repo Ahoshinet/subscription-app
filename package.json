@@ -73,6 +73,7 @@
     "@react-native/jest-preset": "~0.88.2",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.8",
     "@types/react": "~19.2.14",
     "@typescript/native": "npm:typescript@^7.0.2",
     "eslint": "^9.39.5",
