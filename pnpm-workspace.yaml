@@ -42,6 +42,9 @@ overrides:
   'source-map-js@>=1.0.0 <1.2.2': 1.2.2
   # GHSA-ghv9-86vm-4v8m (critical)
   'cross-spawn@>=7.0.0 <7.1.0': 7.1.2
+  # GHSA-wp8c-jm64-5g84 (high): transitive via jest-expo 58 > jest-environment-jsdom 30 > jsdom 26
+  # (parse5 8 is ESM only; Node 22's require(esm) loads it for jsdom)
+  'parse5@>=7.0.0 <8.1.1': 8.1.1
 minimumReleaseAgeExclude:
   - postcss@8.5.23
   - '@expo/cli@57.0.11'
