@@ -76,7 +76,7 @@ export default function TimeZoneSettingsScreen() {
               {t('time_zone.unsupported', { zone: timeZone })}
             </Text>
           </View>
-        ) : null}
+        ) : undefined}
         renderItem={({ item: zone, index }) => {
           const selected = zone === timeZone;
           const isFirst = index === 0;

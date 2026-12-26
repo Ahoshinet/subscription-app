@@ -2,7 +2,12 @@ import React, { useRef, useState } from 'react';
 import { View, Text, Pressable, Dimensions, Platform, StyleSheet, StatusBar } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import Animated, { useSharedValue, useAnimatedStyle } from 'react-native-reanimated';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import {
+    GestureDetector,
+    usePanGesture,
+    usePinchGesture,
+    useSimultaneousGestures,
+} from 'react-native-gesture-handler';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { useTranslation } from 'react-i18next';
 import { isOpaqueSource } from '@/lib/iconPicker';
@@ -51,32 +56,35 @@ export default function ImageCropScreen() {
         };
     };
 
-    const pinch = Gesture.Pinch()
-        .onUpdate((e) => {
+    // Gesture Handler 3's hook API (the Gesture builder is deprecated there).
+    const pinch = usePinchGesture({
+        onUpdate: (e) => {
             const s = clamp(savedScale.value * e.scale, 1, 5);
             scale.value = s;
             const { x: mx, y: my } = maxT(s);
             translateX.value = clamp(translateX.value, -mx, mx);
             translateY.value = clamp(translateY.value, -my, my);
-        })
-        .onEnd(() => {
+        },
+        onDeactivate: () => {
             savedScale.value = scale.value;
             savedTranslateX.value = translateX.value;
             savedTranslateY.value = translateY.value;
-        });
+        },
+    });
 
-    const pan = Gesture.Pan()
-        .onUpdate((e) => {
+    const pan = usePanGesture({
+        onUpdate: (e) => {
             const { x: mx, y: my } = maxT(scale.value);
             translateX.value = clamp(savedTranslateX.value + e.translationX, -mx, mx);
             translateY.value = clamp(savedTranslateY.value + e.translationY, -my, my);
-        })
-        .onEnd(() => {
+        },
+        onDeactivate: () => {
             savedTranslateX.value = translateX.value;
             savedTranslateY.value = translateY.value;
-        });
+        },
+    });
 
-    const composed = Gesture.Simultaneous(pinch, pan);
+    const composed = useSimultaneousGestures(pinch, pan);
 
     const imageStyle = useAnimatedStyle(() => ({
         transform: [

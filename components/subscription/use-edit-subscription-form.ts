@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
-import { useNavigation, useRouter } from 'expo-router';
+import { usePreventRemove, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { uploadApi, type Subscription } from '@/lib/api';
@@ -29,7 +29,6 @@ export function formatEditDate(date: Date) {
 export function useEditSubscriptionForm(subscription: Subscription) {
     'use no memo';
     const router = useRouter();
-    const navigation = useNavigation();
     const { t } = useTranslation();
 
     const { updateSubscription } = useSubscriptionStore();
@@ -79,33 +78,26 @@ export function useEditSubscriptionForm(subscription: Subscription) {
         billingCycle !== subscription.billing_cycle ||
         paymentMethod !== subscription.payment_method ||
         currency !== subscriptionCurrency;
-    // Refs so the beforeRemove listener sees current values without
-    // re-subscribing on every keystroke.
-    const isDirtyRef = useRef(isDirty);
-    const skipDirtyGuardRef = useRef(false);
-    useEffect(() => {
-        isDirtyRef.current = isDirty;
-    }, [isDirty]);
+    // Set once the edit is saved or dropped, so leaving is no longer held.
+    const [skipDirtyGuard, setSkipDirtyGuard] = useState(false);
 
     // Confirm before the screen is removed with unsaved edits — covers the
     // × button, the Android back button, and the modal swipe-down gesture.
-    useEffect(() => {
-        return navigation.addListener('beforeRemove', (e) => {
-            if (skipDirtyGuardRef.current || !isDirtyRef.current) return;
-            e.preventDefault();
-            Alert.alert(t('edit.discard_title'), t('edit.discard_message'), [
-                { text: t('edit.discard_keep'), style: 'cancel' },
-                {
-                    text: t('edit.discard_confirm'),
-                    style: 'destructive',
-                    onPress: () => {
-                        skipDirtyGuardRef.current = true;
-                        navigation.dispatch(e.data.action);
-                    },
+    // Expo Router 58 removed the beforeRemove event, so usePreventRemove
+    // holds the screen and repeat() finishes the blocked navigation.
+    const disableDirtyGuard = usePreventRemove(isDirty && !skipDirtyGuard, ({ repeat }) => {
+        Alert.alert(t('edit.discard_title'), t('edit.discard_message'), [
+            { text: t('edit.discard_keep'), style: 'cancel' },
+            {
+                text: t('edit.discard_confirm'),
+                style: 'destructive',
+                onPress: () => {
+                    setSkipDirtyGuard(true);
+                    repeat();
                 },
-            ]);
-        });
-    }, [navigation, t]);
+            },
+        ]);
+    });
 
     const handleSave = async () => {
         if (!serviceName || !amount) {
@@ -147,7 +139,8 @@ export function useEditSubscriptionForm(subscription: Subscription) {
                 icon_url: iconUrl,
                 memo: memo.trim() ? memo.trim() : null,
             });
-            skipDirtyGuardRef.current = true;
+            setSkipDirtyGuard(true);
+            disableDirtyGuard();
             router.back();
         } catch (error: unknown) {
             if (pendingIconUrl?.startsWith('/uploads/pending/')) {

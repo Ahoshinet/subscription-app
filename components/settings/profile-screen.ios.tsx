@@ -1,8 +1,8 @@
-import { Stack, useNavigation } from 'expo-router';
+import { Stack, usePreventRemove } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
 
 import { SETTINGS_DARK_BACKGROUND } from '@/constants/settings-theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -16,19 +16,19 @@ type SaveResult = { ok: true } | { ok: false; message: string };
 export default function ProfileScreen() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
-  const navigation = useNavigation();
   const { t } = useTranslation();
   const { user } = useAuthStore();
   const initialName = user?.username ?? '';
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const [name, setName] = useState(initialName);
   const [isSaving, setIsSaving] = useState(false);
   const nameRef = useRef(initialName);
   const savedNameRef = useRef(initialName.trim());
   const saveInFlightRef = useRef<Promise<SaveResult> | null>(null);
+  const [savedName, setSavedName] = useState(initialName.trim());
   const removalPendingRef = useRef(false);
-  const allowRemovalRef = useRef(false);
+  const [allowRemoval, setAllowRemoval] = useState(false);
 
   const updateName = (value: string) => {
     nameRef.current = value;
@@ -53,6 +53,7 @@ export default function ProfileScreen() {
         const updated = await authApi.updateProfile({ username: trimmedName });
         useAuthStore.setState({ user: updated });
         savedNameRef.current = updated.username;
+        setSavedName(updated.username);
         nameRef.current = updated.username;
         return { ok: true };
       } catch (error: unknown) {
@@ -67,43 +68,40 @@ export default function ProfileScreen() {
     return request;
   }, [t]);
 
-  useEffect(() => {
-    return navigation.addListener('beforeRemove', event => {
-      if (allowRemovalRef.current) return;
-      if (nameRef.current.trim() === savedNameRef.current) return;
+  // Expo Router 58 removed the beforeRemove event; usePreventRemove holds
+  // the screen while the name differs from the saved one, and repeat()
+  // finishes the blocked back navigation once the name is saved or dropped.
+  usePreventRemove(!allowRemoval && name.trim() !== savedName, ({ repeat }) => {
+    if (removalPendingRef.current) return;
+    removalPendingRef.current = true;
 
-      event.preventDefault();
-      if (removalPendingRef.current) return;
-      removalPendingRef.current = true;
+    const leave = () => {
+      setAllowRemoval(true);
+      repeat();
+    };
 
-      const leave = () => {
-        allowRemovalRef.current = true;
-        navigation.dispatch(event.data.action);
-      };
-
-      void saveName().then(result => {
-        if (result.ok) {
-          removalPendingRef.current = false;
-          leave();
-          return;
-        }
-        // Never trap the user: when saving is impossible (offline, empty
-        // name), let them either keep editing or drop the change and leave.
-        Alert.alert(t('common.error'), result.message, [
-          {
-            text: t('profile.discard_keep'),
-            style: 'cancel',
-            onPress: () => { removalPendingRef.current = false; },
-          },
-          {
-            text: t('profile.discard_confirm'),
-            style: 'destructive',
-            onPress: leave,
-          },
-        ]);
-      });
+    void saveName().then(result => {
+      if (result.ok) {
+        removalPendingRef.current = false;
+        leave();
+        return;
+      }
+      // Never trap the user: when saving is impossible (offline, empty
+      // name), let them either keep editing or drop the change and leave.
+      Alert.alert(t('common.error'), result.message, [
+        {
+          text: t('profile.discard_keep'),
+          style: 'cancel',
+          onPress: () => { removalPendingRef.current = false; },
+        },
+        {
+          text: t('profile.discard_confirm'),
+          style: 'destructive',
+          onPress: leave,
+        },
+      ]);
     });
-  }, [navigation, saveName, t]);
+  });
 
   const backgroundColor = isDark ? SETTINGS_DARK_BACKGROUND : '#F2F2F7';
   const inputBackgroundColor = isDark ? '#1C1C1E' : '#FFFFFF';

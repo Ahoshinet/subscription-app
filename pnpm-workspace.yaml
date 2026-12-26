@@ -3,9 +3,12 @@ onlyBuiltDependencies:
 nodeLinker: hoisted
 allowBuilds:
   unrs-resolver: true
+  # Pulled in by the SDK 58 tooling; its prebuilt binaries come as optional
+  # dependencies, so its install script (a source build fallback) stays off.
+  '@parcel/watcher': false
 overrides:
-  react: 19.2.3
-  react-dom: 19.2.3
+  react: 19.3.0
+  react-dom: 19.3.0
   'minimatch@<3.1.4': 3.1.4
   'minimatch@>=9.0.0 <9.0.7': 9.0.7
   'minimatch@>=10.0.0 <10.2.3': 10.2.3
@@ -39,6 +42,9 @@ overrides:
   'source-map-js@>=1.0.0 <1.2.2': 1.2.2
   # GHSA-ghv9-86vm-4v8m (critical)
   'cross-spawn@>=7.0.0 <7.1.0': 7.1.2
+  # GHSA-wp8c-jm64-5g84 (high): transitive via jest-expo 58 > jest-environment-jsdom 30 > jsdom 26
+  # (parse5 8 is ESM only; Node 22's require(esm) loads it for jsdom)
+  'parse5@>=7.0.0 <8.1.1': 8.1.1
 minimumReleaseAgeExclude:
   - postcss@8.5.23
   - '@expo/cli@57.0.11'

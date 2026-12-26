@@ -4,6 +4,7 @@ import { act, render } from '@testing-library/react-native';
 import { ScrollView } from 'react-native';
 import { NavigationContext } from 'expo-router/build/react-navigation/core/NavigationContext';
 import { NavigationRouteContext } from 'expo-router/build/react-navigation/core/NavigationProvider';
+import { NavigatorStateContext } from 'expo-router/build/react-navigation/core/useNavigationState';
 
 import CalendarScreen from '@/app/(tabs)/calendar';
 import SettingsScreen from '@/app/(tabs)/settings';
@@ -31,14 +32,7 @@ jest.mock('react-native-reanimated', () => ({
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: jest.fn() }));
 jest.mock('react-native-gesture-handler', () => ({
   GestureDetector: ({ children }: React.PropsWithChildren) => children,
-  Gesture: {
-    Pan: () => ({
-      activeOffsetX: jest.fn().mockReturnThis(),
-      failOffsetY: jest.fn().mockReturnThis(),
-      onUpdate: jest.fn().mockReturnThis(),
-      onEnd: jest.fn().mockReturnThis(),
-    }),
-  },
+  usePanGesture: () => ({}),
 }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
@@ -83,9 +77,15 @@ describe.each([
     try {
       const screen = await render(
         <NavigationContext.Provider value={navigation as unknown as React.ContextType<typeof NavigationContext>}>
-          <NavigationRouteContext.Provider value={{ key: 'screen', name }}>
-            <Screen />
-          </NavigationRouteContext.Provider>
+          {/* Expo Router 58's useScrollToTop reads the tab navigator from this
+              context instead of navigation.getState(). */}
+          <NavigatorStateContext.Provider
+            value={{ type: 'tab', routes: [{ key: 'screen', name }] } as unknown as React.ContextType<typeof NavigatorStateContext>}
+          >
+            <NavigationRouteContext.Provider value={{ key: 'screen', name }}>
+              <Screen />
+            </NavigationRouteContext.Provider>
+          </NavigatorStateContext.Provider>
         </NavigationContext.Provider>,
       );
       const scrollTo = jest.mocked(ScrollView.prototype.scrollTo);

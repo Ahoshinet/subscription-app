@@ -29,7 +29,7 @@ describe('fetchWithTimeout', () => {
 
     test('returns the response and forwards an internal abort signal', async () => {
         const response = { ok: true } as Response;
-        const fetchMock = jest.fn(async () => response);
+        const fetchMock = jest.fn<typeof fetch>(async () => response);
         globalThis.fetch = fetchMock as typeof fetch;
 
         await expect(fetchWithTimeout('/api/subscriptions', { method: 'GET' }, 1000))

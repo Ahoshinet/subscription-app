@@ -2,11 +2,12 @@ import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import {
     View, Text, TouchableOpacity,
     ScrollView, Image, Dimensions, Modal, Platform,
+    type ScrollViewInstance,
 } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
     useSharedValue,
     useAnimatedStyle,
@@ -106,7 +107,7 @@ export default function CalendarScreen() {
     const colorScheme = useColorScheme();
     const isDark = colorScheme === 'dark';
     const router = useRouter();
-    const scrollRef = useRef<ScrollView>(null);
+    const scrollRef = useRef<ScrollViewInstance>(null);
     // The fixed calendar prevents native tabs from discovering the payment list.
     useScrollToTop(scrollRef);
     const { subscriptions, fetchSubscriptions } = useSubscriptionStore();
@@ -233,57 +234,56 @@ export default function CalendarScreen() {
         /* eslint-enable react-hooks/immutability */
     }, [animating, applyMonthChange, translateX]);
 
-    /* eslint-disable react-hooks/immutability, react-hooks/refs */
-    const swipeGesture = useMemo(() =>
-        Gesture.Pan()
-            .activeOffsetX([-10, 10])
-            .failOffsetY([-15, 15])
-            .onUpdate((e) => {
-                if (!animating.value) {
-                    translateX.value = e.translationX;
-                }
-            })
-            .onEnd((e) => {
-                if (animating.value) return;
-                const tx = e.translationX;
-                const vx = e.velocityX;
-                if (tx < -SWIPE_THRESHOLD || vx < -VELOCITY_THRESHOLD) {
-                    animating.value = true;
-                    translateX.value = withTiming(-SCREEN_WIDTH, { duration: ANIM_DURATION }, (finished) => {
-                        'worklet';
-                        if (finished) {
-                            scheduleOnRN(applyMonthChange, 'next');
-                            translateX.value = SCREEN_WIDTH;
-                            translateX.value = withTiming(0, { duration: ANIM_DURATION }, () => {
-                                'worklet';
-                                animating.value = false;
-                            });
-                        } else {
+    // Gesture Handler 3's hook API (the Gesture builder is deprecated there).
+    /* eslint-disable react-hooks/immutability */
+    const swipeGesture = usePanGesture({
+        activeOffsetX: [-10, 10],
+        failOffsetY: [-15, 15],
+        onUpdate: (e) => {
+            if (!animating.value) {
+                translateX.value = e.translationX;
+            }
+        },
+        onDeactivate: (e) => {
+            if (animating.value) return;
+            const tx = e.translationX;
+            const vx = e.velocityX;
+            if (tx < -SWIPE_THRESHOLD || vx < -VELOCITY_THRESHOLD) {
+                animating.value = true;
+                translateX.value = withTiming(-SCREEN_WIDTH, { duration: ANIM_DURATION }, (finished) => {
+                    'worklet';
+                    if (finished) {
+                        scheduleOnRN(applyMonthChange, 'next');
+                        translateX.value = SCREEN_WIDTH;
+                        translateX.value = withTiming(0, { duration: ANIM_DURATION }, () => {
+                            'worklet';
                             animating.value = false;
-                        }
-                    });
-                } else if (tx > SWIPE_THRESHOLD || vx > VELOCITY_THRESHOLD) {
-                    animating.value = true;
-                    translateX.value = withTiming(SCREEN_WIDTH, { duration: ANIM_DURATION }, (finished) => {
-                        'worklet';
-                        if (finished) {
-                            scheduleOnRN(applyMonthChange, 'prev');
-                            translateX.value = -SCREEN_WIDTH;
-                            translateX.value = withTiming(0, { duration: ANIM_DURATION }, () => {
-                                'worklet';
-                                animating.value = false;
-                            });
-                        } else {
+                        });
+                    } else {
+                        animating.value = false;
+                    }
+                });
+            } else if (tx > SWIPE_THRESHOLD || vx > VELOCITY_THRESHOLD) {
+                animating.value = true;
+                translateX.value = withTiming(SCREEN_WIDTH, { duration: ANIM_DURATION }, (finished) => {
+                    'worklet';
+                    if (finished) {
+                        scheduleOnRN(applyMonthChange, 'prev');
+                        translateX.value = -SCREEN_WIDTH;
+                        translateX.value = withTiming(0, { duration: ANIM_DURATION }, () => {
+                            'worklet';
                             animating.value = false;
-                        }
-                    });
-                } else {
-                    translateX.value = withSpring(0, { damping: 20, stiffness: 300 });
-                }
-            }),
-        [animating, applyMonthChange, translateX],
-    );
-    /* eslint-enable react-hooks/immutability, react-hooks/refs */
+                        });
+                    } else {
+                        animating.value = false;
+                    }
+                });
+            } else {
+                translateX.value = withSpring(0, { damping: 20, stiffness: 300 });
+            }
+        },
+    });
+    /* eslint-enable react-hooks/immutability */
 
     const headerText = isJa
         ? `${year}年 ${month + 1}月 - ${totalPayments}件の支払`

@@ -10,6 +10,7 @@ import {
   Switch,
   Text,
   View,
+    type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -168,7 +169,7 @@ export default function SettingsScreen() {
   const colors = IOS_COLORS[colorScheme === 'dark' ? 'dark' : 'light'];
   const isDark = colorScheme === 'dark';
   const router = useRouter();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   useScrollToTop(scrollRef);
 
   const { logout, user } = useAuthStore();

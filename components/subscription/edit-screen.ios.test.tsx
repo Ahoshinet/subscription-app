@@ -18,10 +18,7 @@ jest.mock('expo-router', () => ({
     },
   },
   useRouter: () => ({ push: mockPush, back: mockBack }),
-  useNavigation: () => ({
-    addListener: () => jest.fn(),
-    dispatch: jest.fn(),
-  }),
+  usePreventRemove: () => jest.fn(),
   useLocalSearchParams: () => ({ id: '7' }),
 }));
 
