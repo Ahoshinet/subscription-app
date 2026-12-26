@@ -3,6 +3,9 @@ onlyBuiltDependencies:
 nodeLinker: hoisted
 allowBuilds:
   unrs-resolver: true
+  # Pulled in by the SDK 58 tooling; its prebuilt binaries come as optional
+  # dependencies, so its install script (a source build fallback) stays off.
+  '@parcel/watcher': false
 overrides:
   react: 19.3.0
   react-dom: 19.3.0
