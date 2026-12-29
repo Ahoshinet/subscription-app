@@ -63,12 +63,12 @@ Collected information is used solely for the following purposes:
 
 運営者は、以下の場合を除き、取得した個人情報を第三者に提供・開示・売却しません。
 
-- ユーザー本人の同意がある場合（第13条の連携を利用した場合を含みます）
+- ユーザー本人の同意がある場合
 - 法令に基づく開示が必要な場合
 
 The Operator will not provide, disclose, or sell collected personal information to third parties, except in the following cases:
 
-- When the user has given explicit consent (including by using the link described in Article 13)
+- When the user has given explicit consent
 - When disclosure is required by law or regulation
 
 ---
@@ -79,13 +79,13 @@ The Operator will not provide, disclose, or sell collected personal information 
 
 Google連携機能を利用した場合は、Gmail APIを通じてGoogleのサーバーと通信します。詳細は第12条をご参照ください。
 
-What is botと連携した場合は、ユーザーの情報をWhat is botに提供します。詳細は第13条をご参照ください。
+What is botと連携した場合は、応答の生成のため、ユーザーの情報をAIサービスの提供者へ送信します。詳細は第13条をご参照ください。
 
 The Service does not currently use third-party analytics or tracking tools such as Google Analytics, Firebase, or Sentry. The Service is available on Android and iOS.
 
 When the Google integration feature is used, the Service communicates with Google's servers via the Gmail API. See Article 12 for details.
 
-When linked with What is bot, the Service provides your information to What is bot. See Article 13 for details.
+When linked with What is bot, your information is sent to AI service providers to generate responses. See Article 13 for details.
 
 ---
 
@@ -185,16 +185,16 @@ This feature uses the API provided by Google LLC (USA). For Google's Privacy Pol
 
 ## 第13条（What is botとの連携）/ Article 13 (Linking with What is bot)
 
-本サービスは、Discord Bot「What is bot」と連携するオプション機能を提供しています。ユーザーが連携コードを発行し、Discordで入力した場合に限り、以下のとおり取り扱います。連携コードの入力をもって、以下の情報の提供に同意したものとみなします。
+本サービスは、運営者が提供するDiscord Bot「What is bot」と連携するオプション機能を提供しています。ユーザーが連携コードを発行し、Discordで入力した場合に限り、以下のとおり取り扱います。連携コードの入力をもって、AIサービスの提供者への送信を含む以下の取り扱いに同意したものとみなします。
 
 **【連携時に取得する情報】**  
 連携したアカウントを区別するためのDiscordのユーザー名、連携日時および最終利用日時を取得し、運営者サーバーに保存します。
 
-**【What is botに提供する情報】**  
-本サービスのユーザー名のほか、ユーザーの操作に応じて、サブスクリプション情報、支払方法情報および設定（言語・通貨・タイムゾーン等）を提供します。What is botは、ユーザーの指示によりこれらの情報を登録・変更・削除することもできます。パスワードおよびGoogle連携で取得した情報は提供しません。
+**【What is botで利用する情報】**  
+本サービスのユーザー名のほか、ユーザーの操作に応じて、サブスクリプション情報、支払方法情報および設定（言語・通貨・タイムゾーン等）をWhat is botで利用します。What is botは、ユーザーの指示によりこれらの情報を登録・変更・削除することもできます。パスワードおよびGoogle連携で取得した情報は利用しません。
 
-**【提供後の取り扱い】**  
-What is botは、応答を生成するため、提供された情報をAIサービスの提供者へ送信します。提供者は主に米国に所在し、情報は日本国外で処理されます。また、これらの情報を含む応答は、What is botの会話履歴等に保存されることがあります。提供後の情報は、What is botのプライバシーポリシーに従って取り扱われます。
+**【What is botでの取り扱い】**  
+What is botは、応答を生成するため、これらの情報を第三者であるAIサービスの提供者へ送信します。提供者は主に米国に所在し、情報は日本国外で処理されます。また、これらの情報を含む応答は、What is botの会話履歴等に保存されることがあります。What is botでの情報の取り扱いには、What is botのプライバシーポリシーも適用されます。
 
 **【連携解除】**  
 本サービスの設定画面またはDiscordから、いつでも連携を解除できます。パスワードを変更した場合も、すべての連携が解除されます。解除すると、What is botは本サービスの情報にアクセスできなくなり、運営者サーバー上の連携情報は削除されます。ただし、What is botに保存済みの情報は、連携の解除では削除されません。
@@ -203,16 +203,16 @@ What is botのプライバシーポリシーは <https://bot.ahoshi.net/legal/wh
 
 ---
 
-The Service provides an optional feature that links your account with the Discord bot "What is bot". The following applies only if you issue a link code and enter it in Discord. By entering the code, you consent to the disclosure described below.
+The Service provides an optional feature that links your account with the Operator's Discord bot "What is bot". The following applies only if you issue a link code and enter it in Discord. By entering the code, you consent to the handling described below, including sending information to AI service providers.
 
 **[Information Collected When Linking]**  
 We collect your Discord username, which identifies the linked account, and the dates and times of linking and last use, and store them on the Operator's servers.
 
-**[Information Provided to What is bot]**  
-We provide your username on the Service and, in response to your actions, your subscription information, payment method information, and settings (such as language, currency, and time zone). What is bot can also add, change, and delete this information at your instruction. Your password and data obtained through the Google integration are not provided.
+**[Information Used by What is bot]**  
+What is bot uses your username on the Service and, in response to your actions, your subscription information, payment method information, and settings (such as language, currency, and time zone). It can also add, change, and delete this information at your instruction. Your password and data obtained through the Google integration are not used.
 
-**[Handling After Disclosure]**  
-To generate responses, What is bot sends the information it receives to AI service providers. These providers are located mainly in the United States, and the information is processed outside Japan. Responses containing this information may also be stored in What is bot, for example in its conversation history. Once provided, the information is handled in accordance with the What is bot Privacy Policy.
+**[Handling by What is bot]**  
+To generate responses, What is bot sends this information to AI service providers, which are third parties. They are located mainly in the United States, and the information is processed outside Japan. Responses containing this information may also be stored in What is bot, for example in its conversation history. The What is bot Privacy Policy also applies to how What is bot handles the information.
 
 **[Unlinking]**  
 You can unlink at any time from the Settings screen of the Service or from Discord. Changing your password also removes all links. Once unlinked, What is bot can no longer access your information on the Service, and the link information on the Operator's servers is deleted. Information already stored by What is bot is not deleted by unlinking.
