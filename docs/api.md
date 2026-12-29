@@ -42,6 +42,10 @@ Authorization: Bearer <token>
   - [Get integration](#get-apiv1gmailintegration)
   - [Upsert integration](#put-apiv1gmailintegration)
   - [Delete integration](#delete-apiv1gmailintegration)
+- [Linked Apps](#linked-apps)
+  - [Issue link code](#post-apiv1linked-appscode)
+  - [List](#get-apiv1linked-apps)
+  - [Unlink](#delete-apiv1linked-appsid)
 - [Upload](#upload)
   - [Upload icon](#post-apiv1uploadicon)
   - [Delete pending icon](#delete-apiv1uploadicon)
@@ -209,7 +213,7 @@ Change the authenticated user's password.
 
 **Response `200 OK`:** *(empty body)*
 
-> Changing the password invalidates **all previously issued tokens** (including the one used for this request). Prompt the user to log in again afterwards.
+> Changing the password invalidates **all previously issued tokens** (including the one used for this request) and unlinks all [linked apps](#linked-apps). Prompt the user to log in again afterwards.
 
 **Errors:**
 | Status | Reason |
@@ -671,6 +675,64 @@ Delete the saved Gmail integration summary for the authenticated user.
 
 ---
 
+## Linked Apps
+
+The user can link their account to What is bot, a Discord bot. They issue a short-lived code here and enter it in Discord. The bot can then view and change their subscriptions, payment methods and settings until it is unlinked or the user changes their password. Linking is not available to other clients.
+
+### POST /api/v1/linked-apps/code
+
+Issue a link code. It is valid for 5 minutes and can be used once. Issuing a new code invalidates the previous unused one.
+
+**Auth required:** Yes
+
+**Response `201 Created`:**
+```json
+{
+  "code": "ABCDE-FGH23",
+  "expires_at": "2026-12-30T12:05:00Z"
+}
+```
+
+**Errors:**
+| Status | Reason |
+|---|---|
+| `401 Unauthorized` | Missing or invalid token |
+| `429 Too Many Requests` | Too many attempts |
+| `503 Service Unavailable` | Linking is currently unavailable |
+
+---
+
+### GET /api/v1/linked-apps
+
+List the user's linked apps, oldest first.
+
+**Auth required:** Yes
+
+**Response `200 OK`:** *(returns an array of [LinkedApp](#linkedapp) objects)*
+
+**Errors:**
+| Status | Reason |
+|---|---|
+| `401 Unauthorized` | Missing or invalid token |
+
+---
+
+### DELETE /api/v1/linked-apps/{id}
+
+Unlink an app. Its token stops working immediately.
+
+**Auth required:** Yes
+
+**Response `200 OK`:** *(empty body)*
+
+**Errors:**
+| Status | Reason |
+|---|---|
+| `401 Unauthorized` | Missing or invalid token |
+| `404 Not Found` | Linked app does not exist |
+
+---
+
 ## Upload
 
 ### POST /api/v1/upload/icon
@@ -867,6 +929,17 @@ API service is released.
 ```
 
 `paidy_transactions` may be `null`.
+
+### LinkedApp
+
+```json
+{
+  "id": "string (UUID)",
+  "name": "string",
+  "created_at": "string (ISO 8601)",
+  "last_used_at": "string (ISO 8601, updated at most hourly) | null"
+}
+```
 
 ---
 
