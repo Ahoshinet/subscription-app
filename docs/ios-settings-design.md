@@ -251,6 +251,12 @@ so the last row is not hidden by the search toolbar.
 - Cards and buttons have no outer outlines.
 - Small organizational headings inside explanatory cards are omitted.
 
+### Linked Apps
+
+- The link code, its remaining time, and the copy action share one card.
+- Rows are iconless with a trailing destructive text action, so separators are
+  inset 16 points on both sides.
+
 ### Terms and Privacy
 
 - The navigation title is not repeated in the document body.

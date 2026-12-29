@@ -225,11 +225,16 @@ export default function SettingsScreen() {
         <View className="rounded-2xl overflow-hidden shadow-sm shadow-neutral-200/50 dark:shadow-none border border-neutral-200/50 dark:border-white/10">
           <SettingsRow
             isFirst
-            isLast
             icon="mail-outline"
             title={`${t('gmail.row_title')} β`}
             value={gmailSignedIn ? t('gmail.connected') : t('gmail.not_connected')}
             onPress={() => router.push('/settings/gmail')}
+          />
+          <SettingsRow
+            isLast
+            icon="link-outline"
+            title={t('linked_apps.title')}
+            onPress={() => router.push('/settings/linked-apps')}
           />
         </View>
 
