@@ -1,6 +1,6 @@
 # プライバシーポリシー / Privacy Policy
 
-**最終更新日 / Last Updated:** 2026年7月22日 / July 22, 2026
+**最終更新日 / Last Updated:** 2026年12月30日 / December 30, 2026
 **制定日 / Originally Effective:** 2026年3月15日 / March 15, 2026
 
 ---
@@ -23,6 +23,7 @@ Ahoshinet Groups (Administrator: darui3018823, the "Operator") establishes this 
 - アカウントのタイムゾーン（端末から初期設定され、設定画面で変更可能）
 - Googleアカウントのメールアドレス（Google連携機能を利用した場合のみ）
 - Paidy合同会社からの請求メールの解析結果（Google連携機能を利用した場合のみ）
+- Discordのユーザー名、連携日時および最終利用日時（What is botと連携した場合のみ）
 
 上記以外の端末識別情報、位置情報、行動ログ等は取得しません。
 
@@ -34,6 +35,7 @@ The Service collects the following information:
 - Account time zone (initialized from the device and editable in Settings)
 - Google account email address (only when the Google integration feature is used)
 - Parsed results from Paidy billing emails (only when the Google integration feature is used)
+- Discord username and the dates and times of linking and last use (only when linked with What is bot)
 
 We do not collect other device identifiers, location information, or behavioral logs.
 
@@ -61,12 +63,12 @@ Collected information is used solely for the following purposes:
 
 運営者は、以下の場合を除き、取得した個人情報を第三者に提供・開示・売却しません。
 
-- ユーザー本人の同意がある場合
+- ユーザー本人の同意がある場合（第13条の連携を利用した場合を含みます）
 - 法令に基づく開示が必要な場合
 
 The Operator will not provide, disclose, or sell collected personal information to third parties, except in the following cases:
 
-- When the user has given explicit consent
+- When the user has given explicit consent (including by using the link described in Article 13)
 - When disclosure is required by law or regulation
 
 ---
@@ -77,25 +79,29 @@ The Operator will not provide, disclose, or sell collected personal information 
 
 Google連携機能を利用した場合は、Gmail APIを通じてGoogleのサーバーと通信します。詳細は第12条をご参照ください。
 
+What is botと連携した場合は、ユーザーの情報をWhat is botに提供します。詳細は第13条をご参照ください。
+
 The Service does not currently use third-party analytics or tracking tools such as Google Analytics, Firebase, or Sentry. The Service is available on Android and iOS.
 
 When the Google integration feature is used, the Service communicates with Google's servers via the Gmail API. See Article 12 for details.
+
+When linked with What is bot, the Service provides your information to What is bot. See Article 13 for details.
 
 ---
 
 ## 第6条（データの保管）/ Article 6 (Data Storage)
 
-取得した情報は、運営者が管理する自社サーバー上に保管されます。外部クラウドサービスへの転送・委託は行っていません。運営者は、情報への不正アクセス・紛失・改ざん等を防止するための適切な安全管理措置を講じます。
+取得した情報は、運営者が管理する自社サーバー上に保管されます。第13条の連携を利用した場合を除き、外部クラウドサービスへの転送・委託は行っていません。運営者は、情報への不正アクセス・紛失・改ざん等を防止するための適切な安全管理措置を講じます。
 
-Collected information is stored on servers managed and operated directly by the Operator. No data is transferred to or processed by external cloud services. The Operator implements appropriate security measures to prevent unauthorized access, loss, or alteration of data.
+Collected information is stored on servers managed and operated directly by the Operator. Except when the link described in Article 13 is used, no data is transferred to or processed by external cloud services. The Operator implements appropriate security measures to prevent unauthorized access, loss, or alteration of data.
 
 ---
 
 ## 第7条（保持期間）/ Article 7 (Data Retention)
 
-取得した情報は、アカウントが削除されるまで保持します。アカウント削除後は、速やかに個人情報を消去または匿名化します。
+取得した情報は、アカウントが削除されるまで保持します。ただし、What is botとの連携に関する情報は、連携の解除時に削除します。アカウント削除後は、速やかに個人情報を消去または匿名化します。
 
-Collected information is retained until the user's account is deleted. Upon account deletion, personal information will be promptly erased or anonymized.
+Collected information is retained until the user's account is deleted, except that information about a link with What is bot is deleted when it is unlinked. Upon account deletion, personal information will be promptly erased or anonymized.
 
 ---
 
@@ -174,3 +180,41 @@ This data is used solely to automatically display Paidy billing amounts in the s
 You can disconnect Google integration at any time from the Settings screen. Upon disconnection, the access token and all parsed data on the server will be deleted.
 
 This feature uses the API provided by Google LLC (USA). For Google's Privacy Policy, please visit <https://policies.google.com/privacy>
+
+---
+
+## 第13条（What is botとの連携）/ Article 13 (Linking with What is bot)
+
+本サービスは、Discord Bot「What is bot」と連携するオプション機能を提供しています。ユーザーが連携コードを発行し、Discordで入力した場合に限り、以下のとおり取り扱います。連携コードの入力をもって、以下の情報の提供に同意したものとみなします。
+
+**【連携時に取得する情報】**  
+連携したアカウントを区別するためのDiscordのユーザー名、連携日時および最終利用日時を取得し、運営者サーバーに保存します。
+
+**【What is botに提供する情報】**  
+本サービスのユーザー名のほか、ユーザーの操作に応じて、サブスクリプション情報、支払方法情報および設定（言語・通貨・タイムゾーン等）を提供します。What is botは、ユーザーの指示によりこれらの情報を登録・変更・削除することもできます。パスワードおよびGoogle連携で取得した情報は提供しません。
+
+**【提供後の取り扱い】**  
+What is botは、応答を生成するため、提供された情報をAIサービスの提供者へ送信します。提供者は主に米国に所在し、情報は日本国外で処理されます。また、これらの情報を含む応答は、What is botの会話履歴等に保存されることがあります。提供後の情報は、What is botのプライバシーポリシーに従って取り扱われます。
+
+**【連携解除】**  
+本サービスの設定画面またはDiscordから、いつでも連携を解除できます。パスワードを変更した場合も、すべての連携が解除されます。解除すると、What is botは本サービスの情報にアクセスできなくなり、運営者サーバー上の連携情報は削除されます。ただし、What is botに保存済みの情報は、連携の解除では削除されません。
+
+What is botのプライバシーポリシーは <https://bot.ahoshi.net/legal/whatisbot/privacy-policy> をご参照ください。
+
+---
+
+The Service provides an optional feature that links your account with the Discord bot "What is bot". The following applies only if you issue a link code and enter it in Discord. By entering the code, you consent to the disclosure described below.
+
+**[Information Collected When Linking]**  
+We collect your Discord username, which identifies the linked account, and the dates and times of linking and last use, and store them on the Operator's servers.
+
+**[Information Provided to What is bot]**  
+We provide your username on the Service and, in response to your actions, your subscription information, payment method information, and settings (such as language, currency, and time zone). What is bot can also add, change, and delete this information at your instruction. Your password and data obtained through the Google integration are not provided.
+
+**[Handling After Disclosure]**  
+To generate responses, What is bot sends the information it receives to AI service providers. These providers are located mainly in the United States, and the information is processed outside Japan. Responses containing this information may also be stored in What is bot, for example in its conversation history. Once provided, the information is handled in accordance with the What is bot Privacy Policy.
+
+**[Unlinking]**  
+You can unlink at any time from the Settings screen of the Service or from Discord. Changing your password also removes all links. Once unlinked, What is bot can no longer access your information on the Service, and the link information on the Operator's servers is deleted. Information already stored by What is bot is not deleted by unlinking.
+
+For the What is bot Privacy Policy, please visit <https://bot.ahoshi.net/legal/whatisbot/privacy-policy>
