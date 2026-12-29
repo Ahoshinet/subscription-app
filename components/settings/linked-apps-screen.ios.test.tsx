@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globa
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
 import React from 'react';
-import { Alert, StyleSheet } from 'react-native';
+import { Alert, Linking, StyleSheet } from 'react-native';
 
 import { ApiError, linkedAppApi, type LinkedApp } from '@/lib/api';
 
@@ -158,6 +158,24 @@ describe.each([
 
     expect(api.delete).toHaveBeenCalledWith('app-1');
     expect(screen.queryByText('Bot') === null).toBe(removed);
+  });
+
+  test('links to What is bot and its legal documents', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue();
+    await open();
+    for (const name of ['about_bot', 'bot_terms', 'bot_privacy']) {
+      await fireEvent.press(screen.getByRole('link', { name: `linked_apps.${name}` }));
+    }
+    expect(openURL.mock.calls.flat()).toEqual([
+      'https://labs.ahoshi.net/projects/whatisbot',
+      'https://bot.ahoshi.net/legal/whatisbot/terms-of-service',
+      'https://bot.ahoshi.net/legal/whatisbot/privacy-policy',
+    ]);
+
+    openURL.mockRejectedValueOnce(new Error('no browser'));
+    await fireEvent.press(screen.getByRole('link', { name: 'linked_apps.about_bot' }));
+    await advance(0);
+    expect(Alert.alert).toHaveBeenCalledWith('common.error', 'linked_apps.error_open_link');
   });
 
   test('offers a retry when the list cannot be loaded', async () => {

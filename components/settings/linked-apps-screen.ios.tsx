@@ -14,7 +14,7 @@ import {
 import { SETTINGS_DARK_BACKGROUND } from '@/constants/settings-theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
-import { useLinkedApps } from './use-linked-apps';
+import { RELATED_LINKS, useLinkedApps } from './use-linked-apps';
 
 export default function LinkedAppsScreen() {
   const isDark = useColorScheme() === 'dark';
@@ -138,6 +138,29 @@ export default function LinkedAppsScreen() {
           ) : null}
         </View>
         <Text style={[styles.note, styles.secondary]}>{t('linked_apps.password_note')}</Text>
+
+        <View style={[styles.card, styles.links, card]} testID="ios-linked-apps-links">
+          {RELATED_LINKS.map(({ key, url }, index) => (
+            <Pressable
+              accessibilityRole="link"
+              key={key}
+              onPress={() => linked.openLink(url)}
+              style={styles.linkRow}
+            >
+              <Text numberOfLines={1} style={[styles.linkText, primary]}>{t(`linked_apps.${key}`)}</Text>
+              <SymbolView
+                name="chevron.right"
+                resizeMode="scaleAspectFit"
+                style={styles.chevron}
+                tintColor={isDark ? 'rgba(235, 235, 245, 0.30)' : 'rgba(60, 60, 67, 0.30)'}
+                weight="semibold"
+              />
+              {index < RELATED_LINKS.length - 1 ? (
+                <View pointerEvents="none" style={[styles.separator, { backgroundColor: separatorColor }]} />
+              ) : null}
+            </Pressable>
+          ))}
+        </View>
       </ScrollView>
     </View>
   );
@@ -173,5 +196,9 @@ const styles = StyleSheet.create({
   unlink: { justifyContent: 'center', minHeight: 44, paddingHorizontal: 16 },
   unlinkText: { fontSize: 16 },
   separator: { bottom: 0, height: StyleSheet.hairlineWidth, left: 16, position: 'absolute', right: 16 },
+  links: { marginTop: 32 },
+  linkRow: { alignItems: 'center', flexDirection: 'row', minHeight: 50, paddingHorizontal: 16 },
+  linkText: { flex: 1, fontSize: 17, fontWeight: '500' },
+  chevron: { height: 18, marginLeft: 10, width: 10 },
   note: { fontSize: 13, lineHeight: 18, marginHorizontal: 16, marginTop: 12 },
 });

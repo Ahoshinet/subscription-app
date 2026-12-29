@@ -334,7 +334,12 @@
         "error_code": "Couldn’t issue a code. Please try again.",
         "error_copy": "Couldn’t copy the code.",
         "error_unlink": "Couldn’t unlink the app. Please try again.",
-        "error_rate_limited": "Too many attempts. Please wait a while and try again."
+        "error_rate_limited": "Too many attempts. Please wait a while and try again.",
+        "related_title": "Related Documents",
+        "about_bot": "What is bot",
+        "bot_terms": "What is bot Terms of Service",
+        "bot_privacy": "What is bot Privacy Policy",
+        "error_open_link": "Couldn’t open the link."
     },
     "paidy_detail": {
         "title": "Paidy BNPL Details",

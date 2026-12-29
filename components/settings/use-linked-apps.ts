@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, AppState } from 'react-native';
+import { Alert, AppState, Linking } from 'react-native';
 
 import { ApiError, linkedAppApi, type LinkedApp } from '@/lib/api';
 
@@ -10,6 +10,12 @@ import { ApiError, linkedAppApi, type LinkedApp } from '@/lib/api';
 export const LINK_CODE_LIFETIME_MS = 5 * 60 * 1000;
 // The code is often typed on another device, so watch for the new link.
 export const LINK_POLL_INTERVAL_MS = 5000;
+
+export const RELATED_LINKS = [
+  { key: 'about_bot', url: 'https://labs.ahoshi.net/projects/whatisbot' },
+  { key: 'bot_terms', url: 'https://bot.ahoshi.net/legal/whatisbot/terms-of-service' },
+  { key: 'bot_privacy', url: 'https://bot.ahoshi.net/legal/whatisbot/privacy-policy' },
+] as const;
 
 interface ActiveCode {
   value: string;
@@ -145,6 +151,10 @@ export function useLinkedApps() {
     );
   };
 
+  const openLink = (url: string) => {
+    Linking.openURL(url).catch(() => Alert.alert(t('common.error'), t('linked_apps.error_open_link')));
+  };
+
   const formatDate = (value: string) => new Date(value).toLocaleDateString(i18n.language);
 
   const describe = (app: LinkedApp) => [
@@ -164,6 +174,7 @@ export function useLinkedApps() {
     issueCode,
     issuing,
     loadFailed,
+    openLink,
     refresh,
     refreshing,
     remaining: formatRemaining(secondsLeft),

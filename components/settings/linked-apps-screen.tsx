@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } 
 import { SETTINGS_DARK_BACKGROUND } from '@/constants/settings-theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
-import { useLinkedApps } from './use-linked-apps';
+import { RELATED_LINKS, useLinkedApps } from './use-linked-apps';
 
 const CARD = 'bg-white dark:bg-[#1C1C1E] rounded-2xl overflow-hidden border border-neutral-200/50 dark:border-white/10';
 
@@ -145,6 +145,25 @@ export default function LinkedAppsScreen() {
         <Text className="text-sm text-neutral-500 dark:text-neutral-400 mt-4 mx-4">
           {t('linked_apps.password_note')}
         </Text>
+
+        <Text className="text-base font-bold text-neutral-500 dark:text-neutral-400 ml-4 mb-2 mt-8">
+          {t('linked_apps.related_title')}
+        </Text>
+        <View className={CARD}>
+          {RELATED_LINKS.map(({ key, url }, index) => (
+            <Pressable
+              key={key}
+              accessibilityRole="link"
+              onPress={() => linked.openLink(url)}
+              className={`flex-row items-center justify-between min-h-14 px-4 ${index > 0 ? 'border-t border-neutral-100 dark:border-white/5' : ''}`}
+            >
+              <Text className="flex-1 text-base font-medium text-neutral-900 dark:text-white">
+                {t(`linked_apps.${key}`)}
+              </Text>
+              <Ionicons name="open-outline" size={18} color="#9CA3AF" />
+            </Pressable>
+          ))}
+        </View>
       </ScrollView>
     </View>
   );

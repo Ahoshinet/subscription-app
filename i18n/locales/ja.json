@@ -334,7 +334,12 @@
         "error_code": "コードを発行できませんでした。もう一度お試しください。",
         "error_copy": "コードをコピーできませんでした。",
         "error_unlink": "連携を解除できませんでした。もう一度お試しください。",
-        "error_rate_limited": "試行回数が多すぎます。しばらく待ってからお試しください。"
+        "error_rate_limited": "試行回数が多すぎます。しばらく待ってからお試しください。",
+        "related_title": "関係文書",
+        "about_bot": "What is bot",
+        "bot_terms": "What is bot 利用規約",
+        "bot_privacy": "What is bot プライバシーポリシー",
+        "error_open_link": "リンクを開けませんでした。"
     },
     "paidy_detail": {
         "title": "Paidy後払い詳細",
