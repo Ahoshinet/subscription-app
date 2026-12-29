@@ -307,10 +307,16 @@ export default function SettingsScreen() {
           <SettingsRow
             colors={colors}
             icon="envelope"
-            isLast
             title={`${t('gmail.row_title')} β`}
             value={gmailSignedIn ? t('gmail.connected') : t('gmail.not_connected')}
             onPress={() => router.push('/settings/gmail')}
+          />
+          <SettingsRow
+            colors={colors}
+            icon="link"
+            isLast
+            title={t('linked_apps.title')}
+            onPress={() => router.push('/settings/linked-apps')}
           />
         </SettingsCard>
 
