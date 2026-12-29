@@ -546,6 +546,28 @@ export const gmailApi = {
         fetchAPI<void>('/gmail/integration', { method: 'DELETE' }),
 };
 
+// Linked Apps (What is bot on Discord, linked with a code issued here)
+export interface LinkedApp {
+    id: string;
+    name: string;
+    created_at: string;
+    last_used_at: string | null;
+}
+
+export interface LinkCode {
+    code: string;
+    expires_at: string;
+}
+
+export const linkedAppApi = {
+    getAll: () => fetchAPI<LinkedApp[]>('/linked-apps'),
+    // Issuing a code invalidates the previous unused one
+    createCode: () => fetchAPI<LinkCode>('/linked-apps/code', { method: 'POST' }),
+    delete: (id: string) => fetchAPI<void>(`/linked-apps/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+    }),
+};
+
 // Version Endpoint
 export const versionApi = {
     getServerVersion: () => fetchAPI<{ version: string }>('/version'),

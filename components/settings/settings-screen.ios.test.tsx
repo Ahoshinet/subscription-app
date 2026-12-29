@@ -68,8 +68,11 @@ describe('iOS settings screen', () => {
       paddingHorizontal: 16,
     });
 
-    fireEvent.press(profileRow);
+    await fireEvent.press(profileRow);
     expect(mockPush).toHaveBeenCalledWith('/settings/profile');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'linked_apps.title' }));
+    expect(mockPush).toHaveBeenCalledWith('/settings/linked-apps');
   });
 
   test('changes the theme through the native switch', async () => {
